@@ -15,6 +15,7 @@
     "@capacitor/share": "latest-8"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.3"
+    "@capacitor/cli": "8.6.3",
+    "typescript": "~5.9.3"
   }
 }
