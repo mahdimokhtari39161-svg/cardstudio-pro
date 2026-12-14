@@ -20,3 +20,8 @@ GitHub Actions با هر Push به شاخه main یا اجرای دستی، APK 
 
 ## ساخت محتوای وب
 `npm run build` فایل HTML کامل را بدون تبدیل یا بازنویسی به پوشه dist کپی می‌کند تا import map داخلی برنامه حفظ شود.
+
+
+## Release signing
+
+The Android workflow can produce a signed Cafe Bazaar APK when the four Android signing repository secrets are configured.
