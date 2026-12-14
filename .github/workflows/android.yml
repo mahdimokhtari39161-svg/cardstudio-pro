@@ -1,4 +1,4 @@
-name: CardStudio Android Test APK
+name: CardStudio Android Build
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build CardStudio Android test APK
+    name: Build CardStudio APKs
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -37,7 +37,7 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm install
 
-      - name: Build bundled web app
+      - name: Build web app
         run: npm run build
 
       - name: Generate Android project
@@ -46,11 +46,11 @@ jobs:
       - name: Sync Capacitor plugins and web assets
         run: npx cap sync android
 
-      - name: Build debug APK for device testing
+      - name: Build debug and release APKs
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon assembleDebug assembleRelease
 
       - name: Upload test APK
         uses: actions/upload-artifact@v4
@@ -59,3 +59,36 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Sign release APK when signing secrets are configured
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "Signing secrets are not configured; skipping signed release APK."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/cardstudio-release.jks"
+          UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          zipalign -v -p 4 "$UNSIGNED" "$RUNNER_TEMP/cardstudio-aligned.apk"
+          apksigner sign \
+            --ks "$RUNNER_TEMP/cardstudio-release.jks" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$RUNNER_TEMP/CardStudio-1.0.0-Bazaar.apk" \
+            "$RUNNER_TEMP/cardstudio-aligned.apk"
+          apksigner verify --verbose "$RUNNER_TEMP/CardStudio-1.0.0-Bazaar.apk"
+
+      - name: Upload signed Bazaar APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CardStudio-1.0.0-Bazaar-Release
+          path: ${{ runner.temp }}/CardStudio-1.0.0-Bazaar.apk
+          if-no-files-found: ignore
+          retention-days: 90
