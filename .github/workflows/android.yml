@@ -1,10 +1,8 @@
-name: CardStudio Android APK
+name: CardStudio Android Test APK
 
 on:
   push:
     branches: [main]
-    paths:
-      - '**'
   workflow_dispatch:
 
 permissions:
@@ -12,9 +10,9 @@ permissions:
 
 jobs:
   build-android:
-    name: Build installable Android APK
+    name: Build CardStudio Android test APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -34,31 +32,30 @@ jobs:
         uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
-        run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install JavaScript dependencies
         run: npm install
 
-      - name: Build web application
+      - name: Build bundled web app
         run: npm run build
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Copy web assets into Android project
+      - name: Sync Capacitor plugins and web assets
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Build debug APK for device testing
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      - name: Upload installable APK
+      - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: cardstudio-android-debug-apk
+          name: CardStudio-Android-Test-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
