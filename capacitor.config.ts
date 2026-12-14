@@ -2,9 +2,12 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.cardstudio.invitation',
-  appName: 'CardStudio',
+  appName: 'کارت استودیو',
   webDir: 'dist',
-  bundledWebRuntime: false
+  bundledWebRuntime: false,
+  android: {
+    allowMixedContent: false
+  }
 };
 
 export default config;
