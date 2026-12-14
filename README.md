@@ -1,42 +1,22 @@
-# CardStudio
+# کارت استودیو | CardStudio
 
-CardStudio is an offline-first, multilingual card and invitation designer built with React, TypeScript, Vite and Capacitor.
+نسخه کامل HTML برنامه CardStudio داخل این مخزن قرار دارد و برای اجرای اندروید با Capacitor بسته‌بندی می‌شود.
 
-## Development
+## امکانات موجود در فایل برنامه
+- طراحی کارت و دعوت‌نامه با قالب‌ها و مناسبت‌های متنوع
+- ویرایش متن، تصویر، شکل، پس‌زمینه و لایه‌ها
+- ذخیره کارت‌ها و اطلاعات مهمان به‌صورت محلی روی دستگاه
+- خروجی تصویر، PDF، ZIP و GIF متحرک
+- افزودن فایل موسیقی دلخواه کاربر به کارت متحرک
+- رابط فارسی راست‌چین و چندزبانه
 
-```bash
-npm install
-npm run dev
-```
+## شناسه اندروید
+`com.cardstudio.invitation`
 
-## Production build
+## ساخت نسخه آزمایشی اندروید
+GitHub Actions با هر Push به شاخه main یا اجرای دستی، APK آزمایشی می‌سازد. فایل از بخش Artifacts همان اجرای workflow دریافت می‌شود.
 
-```bash
-npm run build
-```
+**توجه:** APK آزمایشی برای نصب و بررسی روی گوشی است و هنوز نسخه امضاشده انتشار در کافه‌بازار نیست. برای انتشار رسمی باید کلید امضای اختصاصی این برنامه و خروجی Release آماده شود. اگر از AAB استفاده شود، فرایند کافه‌بازار فایل BIN مربوط به امضای باندل را نیز لازم دارد.
 
-## Android
-
-```bash
-npm install
-npx cap add android
-npm run android:sync
-```
-
-The GitHub Actions workflow `.github/workflows/android.yml` builds a debug APK on pushes to `main`. Download the generated APK from the workflow run's Artifacts section. The debug APK is intended for installation and testing, not for Play Store publication.
-
-Application ID: `com.cardstudio.invitation`
-
-## Floot + GitHub development
-
-Floot is used as a companion prototyping environment; this repository remains the source of truth for the installable Android app and GitHub Pages release. Floot does not currently sync directly with GitHub. See [FLOOT_GITHUB_WORKFLOW.md](./FLOOT_GITHUB_WORKFLOW.md) for the reviewed feature-handoff process and platform limits.
-
-## Current foundation
-
-- Responsive design workspace
-- Seven-language UI foundation (Persian, Arabic, English, Turkish, Russian, French and German)
-- Starter editable canvas with text and background controls
-- Local browser persistence for drafts
-- Export current design as PNG
-
-This is the initial foundation. Advanced template packs, bulk generation, RSVP links, animation export and monetization will be added in subsequent milestones.
+## ساخت محتوای وب
+`npm run build` فایل HTML کامل را بدون تبدیل یا بازنویسی به پوشه dist کپی می‌کند تا import map داخلی برنامه حفظ شود.
