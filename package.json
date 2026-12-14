@@ -9,10 +9,10 @@
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
-    "@capacitor/app": "8.1.2",
+    "@capacitor/app": "latest-8",
     "@capacitor/core": "8.6.0",
-    "@capacitor/filesystem": "8.1.6",
-    "@capacitor/share": "8.1.1"
+    "@capacitor/filesystem": "latest-8",
+    "@capacitor/share": "latest-8"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.3"
